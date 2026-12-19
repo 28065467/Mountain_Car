@@ -1,5 +1,6 @@
 import gymnasium as gym
 import math
+import numpy as np
 env = gym.make("MountainCar-v0", render_mode="human", goal_velocity=0.05)
 
 observation,info = env.reset()
@@ -7,8 +8,10 @@ observation,info = env.reset()
 print(f'Start position = {observation[0]}')
 round = 1
 acc_reward = 0
-
-back_top = False
+m = 20
+n = 20
+q = np.empty([m,n])
+print(q.shape)
 while(True):
     # velocity += (action - 1) * force - cos(3 * position) * gravity
     velocity = observation[1]
