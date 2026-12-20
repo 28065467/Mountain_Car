@@ -1,9 +1,11 @@
 import gymnasium as gym
 import math
 import numpy as np
+from datetime import datetime
+from charts import plot_action_map
 m = 20
 n = 20
-env = gym.make("MountainCar-v0", render_mode="human", goal_velocity=0.05)
+env = gym.make("MountainCar-v0", render_mode="rgb_array", goal_velocity=0.05)
 
 def getindex(velocity, position):
     low = env.observation_space.low
@@ -22,7 +24,10 @@ q_table = np.full((m,n,3),0,dtype=float)
 lr = 0.1
 gamma = 0.99
 rewards = []
-for iterations in range(200):
+first_success = False
+first_success_round = -1
+sucess_count = 0
+for iterations in range(9000):
     step = 1
     acc_reward = 0
     observation,info = env.reset()
@@ -48,6 +53,10 @@ for iterations in range(200):
 
         if(terminated):
             print('Sucess')
+            if not first_success:
+                first_success = True
+                first_success_round = iterations
+            sucess_count += 1
             break
         elif(truncation):
             print('Time out')
@@ -55,6 +64,9 @@ for iterations in range(200):
         step += 1
     print(f'Iteration {iterations+1}, Reward : {acc_reward}')
     rewards.append(acc_reward)
+now = datetime.now()
+np.save(file=now.strftime("./q_table/%Y-%m-%d %H:%M:%S"),arr=q_table)
+print(f'First Sucess on round : {first_success_round} and total sucussed round is {sucess_count}')
 env.close()
 # # left min = -0.94452 max = -0.4113195
 # # right min = -0.5519376
